@@ -6,7 +6,8 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core"
-import { col } from "../sql/raw"
+import { countryCode } from "modules/server"
+import { col, raw, rawCountryCodes } from "../sql/raw"
 
 export const users = sqliteTable(
   "users",
@@ -23,7 +24,14 @@ export const users = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [check("users_admin_ck", sql`${col(t.admin)} in (0, 1)`)]
+  (t) => [
+    check(
+      "users_country_code_ck",
+      sql`${col(t.countryCode)} glob '${raw(countryCode.glob)}'
+          and ${col(t.countryCode)} in (${rawCountryCodes})`
+    ),
+    check("users_admin_ck", sql`${col(t.admin)} in (0, 1)`),
+  ]
 )
 
 export const userSessions = sqliteTable(

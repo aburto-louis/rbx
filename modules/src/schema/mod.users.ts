@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { zId } from "./mod.zod"
+import { zCountryCode, zId } from "./mod.zod"
 
 export const userRowSchema = z.strictObject({
   id: zId,
@@ -7,7 +7,7 @@ export const userRowSchema = z.strictObject({
   email: z.email().lowercase(),
   username: z.string().lowercase(),
   passwordHash: z.string(),
-  countryCode: z.string().nullable(),
+  countryCode: zCountryCode,
   aviKey: z.string().nullable(),
   admin: z.boolean(),
   createdAt: z.int().positive(),
