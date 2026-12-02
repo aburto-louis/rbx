@@ -1,4 +1,5 @@
 import { countries, countryCodes, countryMap } from "./mod.countries"
+import { argonStr, memoryCost, timeCost } from "./mod.crypto"
 
 /* Countries: Official ISO data. */
 
@@ -14,6 +15,26 @@ export const countryCode = {
   data: countryCodes,
   rgx: /^[A-Z]{2}$/,
   glob: "[A-Z][A-Z]",
+} as const
+
+/* Crypto: Argon2id, Sha256. */
+
+export const passwordHash = {
+  algorithm: "argon2id",
+  memoryCost: memoryCost,
+  timeCost: timeCost,
+  len: { min: 117, max: 119 },
+  rgx: /^\$argon2id\$v=19\$m=[1-9]\d{3,5},t=[1-9],p=1\$[A-Za-z0-9+/]{43}\$[A-Za-z0-9+/]{43}$/,
+  glob: "$argon2id$v=19$m=*,t=*,p=1$*$*",
+  dummy: argonStr(),
+} as const
+
+export const tokenHash = {
+  algorithm: "sha256",
+  variant: "hex",
+  len: 64,
+  rgx: /^[0-9a-f]{64}$/,
+  notGlob: "*[^0-9a-f]*",
 } as const
 
 /* Timestamp: All values are in seconds. */

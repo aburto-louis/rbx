@@ -6,7 +6,7 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core"
-import { countryCode, unixTime } from "modules/server"
+import { countryCode, passwordHash, tokenHash, unixTime } from "modules/server"
 import { col, raw, rawCountryCodes } from "../sql/raw"
 
 export const users = sqliteTable(
@@ -25,6 +25,12 @@ export const users = sqliteTable(
       .default(sql`(unixepoch())`),
   },
   (t) => [
+    check(
+      "users_password_hash_ck",
+      sql`length(${col(t.passwordHash)}) between ${raw(passwordHash.len.min)} and ${raw(passwordHash.len.min)}
+          and length(${col(t.passwordHash)}) - length(replace(${col(t.passwordHash)}, '$', '')) = 5
+          and ${col(t.passwordHash)} glob '${passwordHash.glob}'`
+    ),
     check(
       "users_country_code_ck",
       sql`${col(t.countryCode)} glob '${raw(countryCode.glob)}'
@@ -51,6 +57,11 @@ export const userSessions = sqliteTable(
     expiresAt: integer({ mode: "number" }).notNull(),
   },
   (t) => [
+    check(
+      "user_sessions_token_hash_ck",
+      sql`length(${col(t.tokenHash)}) = ${raw(tokenHash.len)}
+          and ${col(t.tokenHash)} not glob '${raw(tokenHash.notGlob)}'`
+    ),
     check(
       "user_sessions_created_at_ck",
       sql`${col(t.createdAt)} between ${raw(unixTime.range.min)} and ${raw(unixTime.range.max)}`
