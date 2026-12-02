@@ -6,7 +6,7 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core"
-import { countryCode } from "modules/server"
+import { countryCode, unixTime } from "modules/server"
 import { col, raw, rawCountryCodes } from "../sql/raw"
 
 export const users = sqliteTable(
@@ -31,6 +31,10 @@ export const users = sqliteTable(
           and ${col(t.countryCode)} in (${rawCountryCodes})`
     ),
     check("users_admin_ck", sql`${col(t.admin)} in (0, 1)`),
+    check(
+      "users_created_at_ck",
+      sql`${col(t.createdAt)} between ${raw(unixTime.range.min)} and ${raw(unixTime.range.max)}`
+    ),
   ]
 )
 
@@ -47,6 +51,15 @@ export const userSessions = sqliteTable(
     expiresAt: integer({ mode: "number" }).notNull(),
   },
   (t) => [
+    check(
+      "user_sessions_created_at_ck",
+      sql`${col(t.createdAt)} between ${raw(unixTime.range.min)} and ${raw(unixTime.range.max)}`
+    ),
+    check(
+      "user_sessions_expires_at_ck",
+      sql`${col(t.expiresAt)} between ${raw(unixTime.range.min)} and ${raw(unixTime.range.max)}
+          and ${col(t.expiresAt)} > ${col(t.createdAt)}`
+    ),
     index("user_sessions_user_id_idx").on(t.userId),
     index("user_sessions_expires_at_idx").on(t.expiresAt),
   ]
