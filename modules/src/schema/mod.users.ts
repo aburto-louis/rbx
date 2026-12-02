@@ -13,7 +13,7 @@ export const userRowSchema = z.strictObject({
   email: z.email().lowercase(),
   username: z.string().lowercase(),
   passwordHash: zPasswordHash,
-  countryCode: zCountryCode,
+  countryCode: zCountryCode.nullable(),
   aviKey: z.string().nullable(),
   admin: z.boolean(),
   createdAt: zUnixTime,
